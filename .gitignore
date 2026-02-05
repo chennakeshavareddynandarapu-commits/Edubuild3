@@ -4,6 +4,4 @@ dist/
 *.local
 .vscode/
 .DS_Store
-# Google Cloud Service Account Keys
-vm-ddk-business-*.json
-*.json.key
+*.log

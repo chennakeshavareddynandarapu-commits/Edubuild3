@@ -1,70 +1,87 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { submitProject } from '../services/googleSheets';
+import { useNavigate, Link } from 'react-router-dom';
+import { createProject } from '../services/api';
 
 export default function SubmitProject() {
-    const [title, setTitle] = useState("");
-    const [subject, setSubject] = useState("Physics");
-    const [budget, setBudget] = useState("");
-    const [materials, setMaterials] = useState("");
-    const [level, setLevel] = useState("6-8");
-    const [instructions, setInstructions] = useState("");
+    const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
-    const [submitted, setSubmitted] = useState(false);
+    const [formData, setFormData] = useState({
+        title: "",
+        subject: "Physics",
+        budget: "",
+        classLevel: "6-8",
+        materials: "",
+        instructions: "",
+        description: "",
+        difficulty: "Medium",
+        image: "",
+        videoUrl: ""
+    });
+
+    const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
 
-        const projectData = {
-            id: Date.now(),
-            title,
-            subject,
-            budget: Number(budget),
-            classLevel: level,
-            materials: materials,
-            concept: "", // Can be filled by user later
-            instructions: instructions
-        };
+        try {
+            // Process materials into array
+            const materialsArray = formData.materials.split(',').map(m => m.trim()).filter(m => m);
+            // Process instructions into array of steps
+            const stepsArray = formData.instructions.split('\n').map(s => s.trim()).filter(s => s);
 
-        const success = await submitProject(projectData);
-        setLoading(false);
-        if (success) {
-            setSubmitted(true);
-        } else {
-            alert("Submission failed. Please check your connection.");
+            const projectData = {
+                ...formData,
+                budget: Number(formData.budget),
+                materials: materialsArray,
+                steps: stepsArray,
+                instructions: {
+                    en: stepsArray
+                }
+            };
+
+            console.log('📹 Submitting project with videoUrl:', projectData.videoUrl);
+            console.log('📦 Full project data:', projectData);
+
+            await createProject(projectData);
+            alert("Project submitted successfully! It will be visible in the Library once approved by an Admin.");
+            navigate('/projects');
+        } catch (error) {
+            console.error("Submission failed:", error);
+            alert("Failed to submit project: " + (error.response?.data?.message || error.message));
+        } finally {
+            setLoading(false);
         }
     };
 
-    if (submitted) {
-        return (
-            <div className="container animate-fade" style={{ textAlign: 'center', marginTop: 100 }}>
-                <div className="glass-card" style={{ padding: 60, maxWidth: 600, margin: '0 auto' }}>
-                    <div style={{ fontSize: 60, marginBottom: 20 }}>🎉</div>
-                    <h2 style={{ marginBottom: 10 }}>Idea Submitted!</h2>
-                    <p style={{ color: 'var(--text-muted)', marginBottom: 30 }}>
-                        Thank you for contributing to the community. Your project has been sent to our database and will appear in the library shortly.
-                    </p>
-                    <Link to="/dashboard" className="btn-primary" style={{ textDecoration: 'none' }}>Back to Dashboard</Link>
-                </div>
-            </div>
-        );
-    }
-
     return (
-        <div className="container animate-fade" style={{ maxWidth: 700 }}>
+        <div className="container animate-fade" style={{ maxWidth: 700, padding: '40px 20px' }}>
             <header style={{ marginBottom: 40 }}>
                 <h1 style={{ fontSize: '2.5rem', marginBottom: 10 }}>Share Your Innovation</h1>
-                <p style={{ color: 'var(--text-muted)' }}>Upload your low-cost STEM project idea to help teachers across the country.</p>
+                <p style={{ color: 'var(--text-muted)' }}>Help other teachers by sharing your low-cost STEM project idea.</p>
             </header>
 
             <form onSubmit={handleSubmit} className="glass-card" style={{ padding: 40, display: 'flex', flexDirection: 'column', gap: 25 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <label style={{ fontWeight: 600 }}>Project Title</label>
                     <input
+                        name="title"
                         placeholder="e.g., Simple Magnetic Compass"
-                        value={title} onChange={e => setTitle(e.target.value)} required
+                        value={formData.title} onChange={handleChange} required
                         style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', fontSize: 16 }}
+                    />
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <label style={{ fontWeight: 600 }}>Short Description</label>
+                    <textarea
+                        name="description"
+                        placeholder="What is this project about?"
+                        value={formData.description} onChange={handleChange} required
+                        style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', minHeight: 80, fontSize: 16, fontFamily: 'inherit' }}
                     />
                 </div>
 
@@ -72,59 +89,99 @@ export default function SubmitProject() {
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                         <label style={{ fontWeight: 600 }}>Subject</label>
                         <select
-                            value={subject} onChange={e => setSubject(e.target.value)}
+                            name="subject"
+                            value={formData.subject} onChange={handleChange}
                             style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', fontSize: 16 }}
                         >
                             <option>Physics</option>
-                            <option>Math</option>
                             <option>Chemistry</option>
                             <option>Biology</option>
+                            <option>Mathematics</option>
+                            <option>Engineering</option>
                         </select>
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                         <label style={{ fontWeight: 600 }}>Class Level</label>
                         <select
-                            value={level} onChange={e => setLevel(e.target.value)}
+                            name="classLevel"
+                            value={formData.classLevel} onChange={handleChange}
                             style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', fontSize: 16 }}
                         >
-                            <option>6-8</option>
-                            <option>9-10</option>
+                            <option value="6-8">6-8</option>
+                            <option value="9-10">9-10</option>
+                            <option value="11-12">11-12</option>
                         </select>
                     </div>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <label style={{ fontWeight: 600 }}>Estimated Budget (₹)</label>
-                    <input
-                        type="number" placeholder="50"
-                        value={budget} onChange={e => setBudget(e.target.value)} required
-                        style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', fontSize: 16 }}
-                    />
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <label style={{ fontWeight: 600 }}>Estimated Budget (₹)</label>
+                        <input
+                            type="number" name="budget" placeholder="50"
+                            value={formData.budget} onChange={handleChange} required
+                            style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', fontSize: 16 }}
+                        />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <label style={{ fontWeight: 600 }}>Difficulty</label>
+                        <select
+                            name="difficulty"
+                            value={formData.difficulty} onChange={handleChange}
+                            style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', fontSize: 16 }}
+                        >
+                            <option>Easy</option>
+                            <option>Medium</option>
+                            <option>Hard</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 20 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <label style={{ fontWeight: 600 }}>Image URL (Optional)</label>
+                        <input
+                            name="image"
+                            placeholder="https://example.com/image.jpg"
+                            value={formData.image} onChange={handleChange}
+                            style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', fontSize: 16 }}
+                        />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <label style={{ fontWeight: 600 }}>YouTube Video URL (Optional)</label>
+                        <input
+                            name="videoUrl"
+                            placeholder="https://youtube.com/watch?v=..."
+                            value={formData.videoUrl || ""} onChange={handleChange}
+                            style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', fontSize: 16 }}
+                        />
+                    </div>
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <label style={{ fontWeight: 600 }}>Materials Required</label>
+                    <label style={{ fontWeight: 600 }}>Materials Required (Comma separated)</label>
                     <textarea
+                        name="materials"
                         placeholder="List items like cardboard, bottles, pins..."
-                        value={materials} onChange={e => setMaterials(e.target.value)} required
+                        value={formData.materials} onChange={handleChange} required
                         style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', minHeight: 100, fontSize: 16, fontFamily: 'inherit' }}
                     />
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <label style={{ fontWeight: 600 }}>Step-by-Step Instructions</label>
+                    <label style={{ fontWeight: 600 }}>Step-by-Step Instructions (One per line)</label>
                     <textarea
-                        placeholder="Step 1: ... Step 2: ..."
-                        value={instructions} onChange={e => setInstructions(e.target.value)} required
+                        name="instructions"
+                        placeholder="Step 1: ...&#10;Step 2: ..."
+                        value={formData.instructions} onChange={handleChange} required
                         style={{ padding: 15, borderRadius: 12, background: 'var(--background)', border: '1px solid var(--glass-border)', color: 'white', minHeight: 150, fontSize: 16, fontFamily: 'inherit' }}
                     />
                 </div>
 
                 <button type="submit" className="btn-primary" disabled={loading} style={{ padding: 18, fontSize: 18, marginTop: 10, opacity: loading ? 0.7 : 1 }}>
-                    {loading ? "Submitting..." : "Submit to Community"}
+                    {loading ? "Submitting..." : "Submit Project"}
                 </button>
             </form>
         </div>
     );
 }
-

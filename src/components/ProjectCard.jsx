@@ -1,7 +1,36 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import api from '../api/axios';
 
-const ProjectCard = ({ project }) => {
+const ProjectCard = ({ project, onDeleteSuccess }) => {
+    const navigate = useNavigate();
+    const { user } = useAuth();
+    const [deleting, setDeleting] = useState(false);
+
+    const isOwner = user && project.createdBy === user.id;
+    const isAdmin = user && user.role === 'admin';
+    const canEdit = isOwner || isAdmin;
+
+    const handleDelete = async () => {
+        if (window.confirm(`Are you sure you want to delete "${project.title}"?`)) {
+            setDeleting(true);
+            try {
+                await api.delete(`/projects/${project.id}`);
+                alert('Project deleted successfully!');
+                if (onDeleteSuccess) onDeleteSuccess();
+                navigate('/projects');
+            } catch (error) {
+                alert('Error deleting project: ' + (error.response?.data?.message || error.message));
+            } finally {
+                setDeleting(false);
+            }
+        }
+    };
+
+    const handleEdit = () => {
+        navigate(`/edit-project/${project.id}`);
+    };
     return (
         <div className="glass-card animate-fade" style={{
             padding: 0,
@@ -24,6 +53,10 @@ const ProjectCard = ({ project }) => {
                     src={project.image || "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&q=80&w=800"}
                     alt={project.title}
                     style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s' }}
+                    onError={(e) => {
+                        e.target.onerror = null;
+                        e.target.src = "https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&q=80&w=800";
+                    }}
                 />
                 <div style={{
                     position: 'absolute',
@@ -51,6 +84,26 @@ const ProjectCard = ({ project }) => {
                 }}>
                     {project.subject}
                 </div>
+                {project.videoUrl && (
+                    <div style={{
+                        position: 'absolute',
+                        bottom: 15,
+                        left: 15,
+                        background: 'rgba(239, 68, 68, 0.9)',
+                        color: 'white',
+                        padding: '4px 10px',
+                        borderRadius: '12px',
+                        fontSize: '10px',
+                        fontWeight: 700,
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '5px',
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.5px'
+                    }}>
+                        <span>▶</span> VIDEO GUIDE
+                    </div>
+                )}
             </div>
 
             <div style={{ padding: 25, display: 'flex', flexDirection: 'column', gap: 15, flex: 1 }}>
@@ -73,18 +126,47 @@ const ProjectCard = ({ project }) => {
 
                 <hr style={{ borderColor: 'var(--glass-border)', margin: '5px 0' }} />
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
                     <div>
                         <span style={{ fontSize: 11, color: 'var(--text-muted)', display: 'block', textTransform: 'uppercase', letterSpacing: '1px' }}>Est. Cost</span>
                         <span style={{ fontWeight: 800, fontSize: 20, color: 'var(--accent)' }}>₹{project.budget || project.diyPrice}</span>
                     </div>
-                    <Link to={`/project/${project.id}`} className="btn-primary" style={{
-                        padding: '10px 22px',
-                        fontSize: 14,
-                        boxShadow: '0 10px 20px rgba(99, 102, 241, 0.2)'
-                    }}>
-                        View Guide
-                    </Link>
+                    <div style={{ display: 'flex', gap: 8 }}>
+                        <Link to={`/project/${project.id}`} className="btn-primary" style={{
+                            padding: '10px 22px',
+                            fontSize: 14,
+                            boxShadow: '0 10px 20px rgba(99, 102, 241, 0.2)'
+                        }}>
+                            View Guide
+                        </Link>
+                        {canEdit && (
+                            <>
+                                <button onClick={handleEdit} className="btn-primary" style={{
+                                    padding: '10px 12px',
+                                    fontSize: 14,
+                                    background: 'rgba(99, 102, 241, 0.6)',
+                                    border: 'none',
+                                    cursor: 'pointer',
+                                    borderRadius: '8px',
+                                    color: 'white',
+                                }}>
+                                    ✏️ Edit
+                                </button>
+                                <button onClick={handleDelete} disabled={deleting} className="btn-primary" style={{
+                                    padding: '10px 12px',
+                                    fontSize: 14,
+                                    background: 'rgba(239, 68, 68, 0.6)',
+                                    border: 'none',
+                                    cursor: deleting ? 'not-allowed' : 'pointer',
+                                    borderRadius: '8px',
+                                    color: 'white',
+                                    opacity: deleting ? 0.6 : 1,
+                                }}>
+                                    {deleting ? '⏳' : '🗑️'} Delete
+                                </button>
+                            </>
+                        )}
+                    </div>
                 </div>
             </div>
         </div>

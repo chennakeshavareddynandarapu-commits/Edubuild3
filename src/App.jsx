@@ -7,32 +7,53 @@ import AdminDashboard from './pages/AdminDashboard';
 import ProjectList from './pages/ProjectList';
 import ProjectDetail from './pages/ProjectDetail';
 import SubmitProject from './pages/SubmitProject';
-import { AuthProvider } from './context/AuthContext';
+import EditProject from './pages/EditProject';
+import { AuthProvider, useAuth } from './context/AuthContext';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import PrivateRoute from './components/PrivateRoute';
 import AdminRoute from './components/AdminRoute';
 
+import Home from './pages/Home';
+import WasteScanner from './pages/WasteScanner';
+import AiLab from './pages/AiLab';
+
 const NavBar = () => {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, translate } = useLanguage();
+  const { user, logout } = useAuth();
+
   return (
     <nav className="navbar">
       <div className="container nav-content">
-        <Link to="/dashboard" className="logo">EDUBUILD</Link>
+        <Link to={user ? "/projects" : "/"} className="logo">EDUBUILD</Link>
         <div style={{ display: 'flex', alignItems: 'center', gap: 30 }}>
-          <Link to="/projects" style={{ color: 'var(--text)', textDecoration: 'none', fontWeight: 500 }}>Library</Link>
-          <Link to="/submit" style={{ color: 'var(--text)', textDecoration: 'none', fontWeight: 500 }}>Community</Link>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface)', padding: '5px 12px', borderRadius: 10, border: '1px solid var(--glass-border)' }}>
-            <span style={{ fontSize: 14 }}>🌐</span>
-            <select
-              value={language}
-              onChange={(e) => setLanguage(e.target.value)}
-              style={{ background: 'none', border: 'none', color: 'white', outline: 'none', cursor: 'pointer', fontWeight: 600 }}
-            >
-              <option value="en">EN</option>
-              <option value="hi">HI</option>
-              <option value="tel">TE</option>
-            </select>
-          </div>
+          {user ? (
+            <>
+              <Link to="/projects" style={{ color: 'var(--text)', textDecoration: 'none', fontWeight: 500 }}>{translate('nav.library')}</Link>
+              <Link to="/ailab" style={{ color: 'var(--text)', textDecoration: 'none', fontWeight: 500 }}>🤖 AI Assistant</Link>
+              <Link to="/submit" style={{ color: 'var(--text)', textDecoration: 'none', fontWeight: 500 }}>{translate('nav.community')}</Link>
+              {user.role === 'admin' && (
+                <Link to="/admin" style={{ color: 'var(--primary)', textDecoration: 'none', fontWeight: 700 }}>{translate('nav.admin')}</Link>
+              )}
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'var(--surface)', padding: '5px 12px', borderRadius: 10, border: '1px solid var(--glass-border)' }}>
+                <span style={{ fontSize: 14 }}>🌐</span>
+                <select
+                  value={language}
+                  onChange={(e) => setLanguage(e.target.value)}
+                  style={{ background: 'none', border: 'none', color: 'white', outline: 'none', cursor: 'pointer', fontWeight: 600 }}
+                >
+                  <option value="en">EN</option>
+                  <option value="hi">HI</option>
+                  <option value="tel">TE</option>
+                </select>
+              </div>
+              <button onClick={logout} style={{ background: 'var(--primary)', border: 'none', color: 'black', padding: '8px 16px', borderRadius: 8, fontWeight: 700, cursor: 'pointer' }}>{translate('nav.logout')}</button>
+            </>
+          ) : (
+            <div style={{ display: 'flex', gap: 20 }}>
+              <Link to="/signin" style={{ color: 'var(--text)', textDecoration: 'none', fontWeight: 600 }}>{translate('nav.login')}</Link>
+              <Link to="/signup" className="btn-primary" style={{ padding: '8px 20px', fontSize: 14 }}>{translate('nav.signup')}</Link>
+            </div>
+          )}
         </div>
       </div>
     </nav>
@@ -52,39 +73,14 @@ export default function App() {
                 <Route path="/signin" element={<SignIn />} />
                 <Route path="/dashboard" element={<PrivateRoute><Dashboard /></PrivateRoute>} />
                 <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                <Route path="/edit-project/:id" element={<AdminRoute><EditProject /></AdminRoute>} />
                 <Route path="/projects" element={<PrivateRoute><ProjectList /></PrivateRoute>} />
                 <Route path="/project/:id" element={<PrivateRoute><ProjectDetail /></PrivateRoute>} />
                 <Route path="/submit" element={<PrivateRoute><SubmitProject /></PrivateRoute>} />
-                <Route path="/" element={
-                  <div className="container animate-fade" style={{ textAlign: 'center', marginTop: 100 }}>
-                    <h1 style={{ fontSize: '4rem', fontWeight: 800, marginBottom: 20 }}>
-                      Reimagine <span style={{ color: 'var(--primary)' }}>STEM</span> Education
-                    </h1>
-                    <p style={{ fontSize: '1.2rem', color: 'var(--text-muted)', maxWidth: 600, margin: '0 auto 40px' }}>
-                      Empowering rural teachers with budget-friendly, waste-material project guides.
-                      Turn everyday trash into world-class science experiments.
-                    </p>
-                    <div style={{ display: 'flex', gap: 20, justifyContent: 'center' }}>
-                      <Link to="/signup" className="btn-primary" style={{ padding: '16px 40px', fontSize: 18 }}>Get Started</Link>
-                      <Link to="/signin" className="btn-primary" style={{ padding: '16px 40px', fontSize: 18, background: 'var(--surface)', border: '1px solid var(--glass-border)' }}>Login</Link>
-                    </div>
+                <Route path="/" element={<Home />} />
+                <Route path="/scanner" element={<PrivateRoute><WasteScanner /></PrivateRoute>} />
+                <Route path="/ailab" element={<PrivateRoute><AiLab /></PrivateRoute>} />
 
-                    <div className="grid-auto" style={{ marginTop: 80 }}>
-                      <div className="glass-card" style={{ padding: 30 }}>
-                        <h3>₹ Low Cost</h3>
-                        <p>Projects under ₹100 using recycled materials.</p>
-                      </div>
-                      <div className="glass-card" style={{ padding: 30 }}>
-                        <h3>📱 Offline First</h3>
-                        <p>Download PDF guides for classroom use without internet.</p>
-                      </div>
-                      <div className="glass-card" style={{ padding: 30 }}>
-                        <h3>🇮🇳 Regional</h3>
-                        <p>Support for local languages like Hindi and Telugu.</p>
-                      </div>
-                    </div>
-                  </div>
-                } />
               </Routes>
             </main>
             <footer style={{ padding: 40, textAlign: 'center', borderTop: '1px solid var(--glass-border)', marginTop: 80, color: 'var(--text-muted)' }}>

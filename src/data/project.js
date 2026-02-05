@@ -1,42 +1,30 @@
-import { fetchProjects as fetchFromSheets } from '../services/googleSheets';
+import { fetchProjects as fetchFromBackend } from '../services/api';
 
 /**
- * 🚀 LIVE DATA CONNECTOR
- * This file acts as the bridge between your live Google Sheet and the Frontend.
+ * 🚀 BACKEND API CONNECTOR
+ * This file acts as the bridge between the Express.js backend and the Frontend.
  * It is automatically connected to the Dashboard and Library pages.
  */
 
 /**
- * Static projects array is kept empty to ensure ONLY live data is displayed.
- * To see data, ensure your Google Sheet has active rows.
+ * Fetch projects from backend
+ * This function is called by the frontend to get the latest data from the backend.
+ * It ensures that every time you refresh the page, you get the latest project updates.
  */
-export const projects = [];
-
-/**
- * liveGoogleSheetsSync
- * This function is called by the frontend to get the latest data from the cloud.
- * It ensures that every time you refresh the page, you get the latest sheet updates.
- */
-export const fetchProjects = async () => {
+export const fetchProjects = async (filters = {}) => {
     try {
-        console.log("🔄 Syncing with live Google Sheets project data...");
-        const cloudProjects = await fetchFromSheets();
+        console.log("🔄 Fetching projects from backend...");
+        const projects = await fetchFromBackend(filters);
 
-        if (cloudProjects && cloudProjects.length > 0) {
-            console.log(`✅ Sync Complete: ${cloudProjects.length} projects loaded live.`);
-            return cloudProjects;
+        if (projects && projects.length > 0) {
+            console.log(`✅ Fetch Complete: ${projects.length} projects loaded.`);
+            return projects;
         }
 
-        console.warn("⚠️ Sync Alert: Google Sheet returned no projects.");
+        console.warn("⚠️ No projects available.");
         return [];
     } catch (error) {
-        console.error("❌ Sync Error: Failed to connect to Google Sheets.", error);
+        console.error("❌ Fetch Error: Failed to connect to backend.", error);
         return [];
     }
 };
-
-/**
- * autoRefresh
- * This ensures that if you keep the website open, it stays in sync.
- * (Components calling fetchProjects already handle this on mount/refresh)
- */
