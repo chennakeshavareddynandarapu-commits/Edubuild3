@@ -19,7 +19,7 @@ edubuild/
 │   ├── models/            # Database schemas
 │   ├── controllers/       # Business logic
 │   ├── routes/            # API endpoints
-│   ├── middleware/        # Auth, validation
+│   ├── middleware/        # Auth,validation
 │   └── config/            # Database config
 ├── package.json           # Frontend dependencies
 └── vite.config.js         # Frontend build config
@@ -125,18 +125,17 @@ GET /api/projects?budget=150&classLevel=9-10
 
 **User**
 ```
-{ name, email, password (hashed), role, school, state, createdAt }
+{ name,email,password(hashed),role,school,state,createdAt }
 ```
 
 **Project**
 ```
-{ title, description, budget, classLevel, subject, 
-  materials, steps, learningOutcomes, difficulty, rating, createdBy, createdAt }
+{title,description,budget,classLevel,subject,materials,steps,learningOutcomes,difficulty,rating,createdBy,createdAt}
 ```
 
 **Feedback**
 ```
-{ projectId, userId, userName, difficulty, feedback, rating, createdAt }
+{projectId,userId,userName,difficulty,feedback,rating,createdAt}
 ```
 
 See [backend/README.md](./backend/README.md) for detailed schema.
