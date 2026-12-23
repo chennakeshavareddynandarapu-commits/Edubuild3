@@ -67,16 +67,16 @@ npm run dev
 ## ✨ Key Features
 
 ### 📚 **Budget-Based Project Selection**
-Teachers enter their budget (₹50-₹200), platform recommends affordable projects.
+Teachers enter their budget (₹50-₹200),platform recommends affordable projects.
 
 ### ♻️ **Waste Material Projects**
-All projects use recycled materials - syringe hydraulics, cardboard structures, etc.
+All projects use recycled materials - syringe hydraulics,cardboard structures etc.
 
 ### 📖 **Step-by-Step Guides**
-Clear instructions with materials, assembly steps, concept explanations.
+Clear instructions with materials,assembly steps,concept explanations.
 
 ### 🇮🇳 **Multilingual Support**
-English, Hindi, Telugu interfaces for wider accessibility.
+English,Hindi,Telugu interfaces for wider accessibility.
 
 ### 👥 **Teacher Community**
 Teachers can submit and share low-cost projects.
