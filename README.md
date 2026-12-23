@@ -100,7 +100,7 @@ GET    /api/auth/profile      - Get user profile (auth required)
 
 ### Projects
 ```
-GET    /api/projects          - Get projects (filters: budget, classLevel, subject)
+GET    /api/projects          - Get projects (filters: budget,classLevel,subject)
 GET    /api/projects/:id      - Get single project
 POST   /api/projects          - Create project (auth required)
 PUT    /api/projects/:id      - Update project (auth required)
