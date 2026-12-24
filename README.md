@@ -155,8 +155,8 @@ See [backend/README.md](./backend/README.md) for detailed schema.
 
 - ✔️ Budget-based filtering
 - ✔️ Class level & subject selection
-- ✔️ User authentication (Sign up/In)
-- ✔️ Multi-language (EN, HI, TE)
+- ✔️ User authentication(Sign up/In)
+- ✔️ Multi-language(EN, HI, TE)
 - ✔️ Teacher project submissions
 - ✔️ Project ratings & reviews
 - ✔️ Responsive design
